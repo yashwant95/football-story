@@ -8,7 +8,7 @@ class ApiConfig {
 
   static String _defaultBaseUrl() {
     if (_compileTimeUrl.isNotEmpty) return _compileTimeUrl;
-    return 'http://89.116.34.222:5008';
+    return 'https://footballstorybackend.fanya.tech';
   }
 
   static String get baseUrl => _baseUrl;
