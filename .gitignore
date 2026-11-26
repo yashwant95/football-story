@@ -29,3 +29,5 @@ mobile/windows/flutter/ephemeral/
 mobile/linux/flutter/ephemeral/
 mobile/macos/Flutter/ephemeral/
 *.iml
+
+.vercel/

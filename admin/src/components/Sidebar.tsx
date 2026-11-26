@@ -8,7 +8,7 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   const navItems = [
-    { href: '/', label: 'Stories Hub', icon: BookOpen, active: pathname === '/' || pathname.startsWith('/stories') },
+    { href: '/', label: 'Stories Hub', icon: BookOpen, active: pathname === '/' || pathname.startsWith('/story') || pathname.startsWith('/chapter') },
     { href: '/media', label: 'Media Library', icon: ImageIcon, active: pathname.startsWith('/media') },
   ];
 

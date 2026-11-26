@@ -1,7 +1,7 @@
-'use client';
+﻿'use client';
 
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import {
@@ -39,9 +39,10 @@ const NODE_TYPE_META: Record<SceneNodeType, { label: string; color: string }> = 
   chapter_end: { label: 'Chapter End', color: 'text-rose-400 bg-rose-500/15 border-rose-500/30' },
 };
 
-export default function ChapterBuilderPage() {
-  const params = useParams<{ id: string; chapterId: string }>();
-  const { id: storyId, chapterId } = params;
+function ChapterBuilderContent() {
+  const searchParams = useSearchParams();
+  const storyId = searchParams.get('storyId') || '';
+  const chapterId = searchParams.get('chapterId') || '';
 
   const [story, setStory] = useState<Story | null>(null);
   const [chapter, setChapter] = useState<Chapter | null>(null);
@@ -53,6 +54,7 @@ export default function ChapterBuilderPage() {
   const [mediaOpen, setMediaOpen] = useState(false);
 
   const load = async (selectKey?: string) => {
+    if (!chapterId) return;
     const res = await api.getChapterPlay(chapterId);
     setStory(res.story);
     setChapter(res.chapter);
@@ -68,7 +70,7 @@ export default function ChapterBuilderPage() {
   };
 
   useEffect(() => {
-    load();
+    if (chapterId) load();
   }, [chapterId]);
 
   const selectedNode = nodes.find((n) => n._id === selectedId) || null;
@@ -200,7 +202,7 @@ export default function ChapterBuilderPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 bg-stadium-900 border border-slate-800 rounded-2xl p-4">
         <div className="flex items-center gap-3">
           <Link
-            href={`/stories/${storyId}`}
+            href={`/story?id=${storyId}`}
             className="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -830,5 +832,13 @@ export default function ChapterBuilderPage() {
         onSelect={(url) => updateSelectedLocal({ backgroundUrl: url, backgroundId: null })}
       />
     </div>
+  );
+}
+
+export default function ChapterBuilderPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-slate-400">Loading Chapter Builder...</div>}>
+      <ChapterBuilderContent />
+    </Suspense>
   );
 }

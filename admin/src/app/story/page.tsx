@@ -1,7 +1,7 @@
-'use client';
+﻿'use client';
 
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { api, resolveAssetUrl } from '@/lib/api';
 import { BackgroundAsset, Chapter, Character, Story } from '@/lib/types';
@@ -20,9 +20,9 @@ import {
   Diamond,
 } from 'lucide-react';
 
-export default function StoryStudioPage() {
-  const params = useParams<{ id: string }>();
-  const storyId = params.id;
+function StoryStudioContent() {
+  const searchParams = useSearchParams();
+  const storyId = searchParams.get('id') || '';
 
   const [story, setStory] = useState<Story | null>(null);
   const [chapters, setChapters] = useState<Chapter[]>([]);
@@ -54,6 +54,7 @@ export default function StoryStudioPage() {
   });
 
   const load = async () => {
+    if (!storyId) return;
     setLoading(true);
     try {
       const res = await api.getStory(storyId);
@@ -67,7 +68,7 @@ export default function StoryStudioPage() {
   };
 
   useEffect(() => {
-    load();
+    if (storyId) load();
   }, [storyId]);
 
   if (loading || !story) {
@@ -232,7 +233,7 @@ export default function StoryStudioPage() {
 
                 <div className="flex items-center gap-2">
                   <Link
-                    href={`/stories/${story._id}/chapters/${ch._id}`}
+                    href={`/chapter?storyId=${story._id}&chapterId=${ch._id}`}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white"
                   >
                     <Play className="w-3.5 h-3.5" /> Edit Scenes & Choices
@@ -580,5 +581,13 @@ export default function StoryStudioPage() {
         }}
       />
     </div>
+  );
+}
+
+export default function StoryStudioPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-slate-400">Loading Story Studio...</div>}>
+      <StoryStudioContent />
+    </Suspense>
   );
 }
