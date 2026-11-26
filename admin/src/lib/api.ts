@@ -1,5 +1,6 @@
 export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:5000';
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') ||
+  'https://footballstorybackend.fanya.tech';
 
 export function resolveAssetUrl(url?: string): string {
   if (!url) return '';
